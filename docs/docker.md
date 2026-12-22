@@ -282,7 +282,8 @@ TLS ของ hostname นั้น Cloudflare ออกให้เองเม
 
 **กันอยู่** — ทุก endpoint ที่ไม่ใช่ `/api/health` ตอบ 401 เมื่อไม่มี session
 (เดินจริงผ่าน URL สาธารณะแล้ว) · `/api/integrations/roster` (รายชื่อให้ Primus CFO)
-`/api/integrations/ot-days` (OT ของเดือนให้ Primus CFO) และ `/api/integrations/holidays` (วันหยุดให้ Primus Chat)
+`/api/integrations/ot-days` (OT ของเดือนให้ Primus CFO) `/api/integrations/data` (ข้อมูลทุก collection ให้ Primus CFO)
+และ `/api/integrations/holidays` (วันหยุดให้ Primus Chat)
 ตอบ 404 กับทุกคำขอที่มาทาง Cloudflare แม้มี key — ทั้งสองระบบเรียกจากเครื่องเดียวกันหรือ LAN
 ที่ `http://<เครื่องนี้>:3000` เท่านั้น · ข้อความล็อกอินผิดเป็นข้อความเดียวกันไม่ว่ารหัส
 พนักงานจะมีจริงหรือไม่ และเวลาตอบก็เท่ากัน (รหัสที่ไม่มีอยู่ก็ผ่าน bcrypt ตั้งแต่

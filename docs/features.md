@@ -4,8 +4,11 @@
 README และไม่ใช่จากความจำ วิธีที่ใช้ทั้งหมดอยู่ท้ายเอกสาร
 (§ที่มาของแต่ละคอลัมน์) เพื่อให้รันซ้ำแล้วได้ตัวเลขเดิม
 
-ขนาดของระบบ ณ วันนี้: **58 ไฟล์ `app/api/**/route.js` · 67 endpoint (method × path)
-· 34 ไฟล์ `components/*.jsx` · 58 ไฟล์ `lib/*.js` · 168 ไฟล์เทสต์**
+ขนาดของระบบ ณ วันนี้: **60 ไฟล์ `app/api/**/route.js` · 69 endpoint (method × path)
+· 34 ไฟล์ `components/*.jsx` · 59 ไฟล์ `lib/*.js` · 169 ไฟล์เทสต์**
+
+> **เคยอ่านว่า "58 ไฟล์ `app/api/**/route.js` · 67 endpoint · 58 ไฟล์ `lib/*.js` · 168 ไฟล์เทสต์" ในวัน 2026-12-22** ก่อน
+> `GET /api/integrations/data` กับ `/data/[collection]` (ข้อมูลทุก collection ให้ Primus CFO · `lib/integrationData.js` · `test/integrationData.test.js`)
 
 > **เคยอ่านว่า "57 ไฟล์ `app/api/**/route.js` · 66 endpoint · 57 ไฟล์ `lib/*.js` · 167 ไฟล์เทสต์" จนถึง 2026-12-22** ที่
 > `GET /api/integrations/ot-days` (OT ของเดือนให้ Primus CFO ดึง · `lib/otDays.js` · `test/cfoOtDays.test.js`)
@@ -1217,7 +1220,7 @@ README และไม่ใช่จากความจำ วิธีที
 
 ## ข. มี route แต่ไม่มีหน้าจอ — ต้องยิง API เอง
 
-จาก 69 endpoint มีเพียง **4 ตัว** ที่ไม่มีปุ่มไหนในแอปเรียกถึง
+จาก 69 endpoint มี **7 ตัว** ที่ไม่มีปุ่มไหนในแอปเรียกถึง
 
 | endpoint | ทำอะไร | ไฟล์หลัก | เทสต์ | Mongo จริง |
 |---|---|---|---|---|
@@ -1225,7 +1228,8 @@ README และไม่ใช่จากความจำ วิธีที
 | `GET /api/health` | ให้ตัวเฝ้าระวังภายนอกเรียก · ไม่ผ่าน `requireAuth` (ตัว `integrations` ด้านล่างใช้ key แทน · Primus Chat กับ CFO คนละ key) | `app/api/health/route.js` | — | ❓ ไม่พบใน `otAccessLogs` เลยตั้งแต่ 24 ส.ค. |
 | `GET /api/integrations/holidays` | Primus Chat อ่านเฉพาะ date และ name ทุกปีด้วย Bearer `PRIMUS_CHAT_HOLIDAYS_KEY` คนละกุญแจกับ CFO · ทาง Cloudflare หรือไม่ตั้งกุญแจตอบ 404 | `app/api/integrations/holidays/route.js` · `lib/integrationAccess.js` | `chatHolidays` | ทดสอบกับฐานจำลอง |
 | `GET /api/integrations/roster` | รายชื่อพนักงานให้ Primus CFO ดึงวันละครั้ง: รหัส ชื่อ แผนก บริษัท ใช้งานอยู่ไหม (ไม่ส่งวันเกิด อีเมล บทบาท รหัสผ่าน · ไม่ส่งบัญชีระบบ) · ต้องตั้ง `CFO_ROSTER_KEY` และส่ง `Authorization: Bearer <key>` · ไม่ตั้ง key หรือมาทาง Cloudflare ตอบ 404 · key ผิด 401 | `app/api/integrations/roster/route.js` · `lib/roster.js` | `cfoRoster` | ❓ เพิ่ม 2026-12-11 ยังไม่เคยเดินกับ Mongo จริง |
-| `GET /api/integrations/ot-days?period=YYYY-MM` | OT ของเดือนให้ Primus CFO นับวันมาทำงาน: ต่อคนส่งรหัส ชั่วโมง OT วันปกติรวม และวันหยุดที่มาทำงานรายวัน (ไม่ส่งชื่อ · ไม่ส่งบัญชีระบบ) · เฉพาะใบที่อนุมัติแล้ว ใบล่าสุดของแต่ละ session และวันในเดือนนั้น · ด่านเดียวกับ roster (`CFO_ROSTER_KEY`) · period ผิด 400 | `app/api/integrations/ot-days/route.js` · `lib/otDays.js` | `cfoOtDays` | ❓ เพิ่ม 2026-12-22 ยังไม่เคยเดินกับ Mongo จริง |
+| `GET /api/integrations/ot-days?period=YYYY-MM` | OT ของเดือนให้ Primus CFO นับวันมาทำงาน: ต่อคนส่งรหัส ชั่วโมง OT วันปกติรวม และวันหยุดที่มาทำงานรายวัน (ไม่ส่งชื่อ · ไม่ส่งบัญชีระบบ) · เฉพาะใบที่อนุมัติแล้ว ใบล่าสุดของแต่ละ session และวันในเดือนนั้น · ด่านเดียวกับ roster (`CFO_ROSTER_KEY`) · period ผิด 400 | `app/api/integrations/ot-days/route.js` · `lib/otDays.js` | `cfoOtDays` | ทดสอบกับฐานจำลอง 2026-12-22 |
+| `GET /api/integrations/data` · `GET /api/integrations/data/[collection]` | **ข้อมูลดิบทุก collection ให้ Primus CFO** เพื่อไม่ต้อง deploy ระบบนี้ทุกครั้งที่ CFO ต้องการข้อมูลเพิ่ม (สั่งไว้ 2026-12-22) · ตัวแรกบอกว่ามี collection อะไร กี่แถว ฟิลด์อะไร ตัวที่สองส่งแถวตามที่เก็บ (ref เป็น id) เรียงตาม `_id` หน้าละ 500 สูงสุด 1000 เดินต่อด้วย `after=<next>` · `fields=code,name` เลือกฟิลด์ · กรองด้วยชื่อฟิลด์ ใส่ซ้ำได้หลายค่า และช่วง `workDate.gte=` / `workDate.lte=` · **ส่งวันเกิด อีเมล บทบาท และบัญชีระบบด้วย ซึ่ง roster ไม่ส่ง** · ไม่ส่งฟิลด์ที่ตั้ง `select: false` (`passwordHash`) และใช้กรองไม่ได้ · `text` ของ `scan-batches` (ไฟล์สแกนทั้งไฟล์) ส่งเมื่อขอใน `fields` เท่านั้น หน้าละไม่เกิน 10 · ชื่อฟิลด์หรือค่าผิด 400 · ชื่อ collection ผิด 404 · ด่านเดียวกับ roster (`CFO_ROSTER_KEY`) | `app/api/integrations/data/route.js` · `app/api/integrations/data/[collection]/route.js` · `lib/integrationData.js` | `integrationData` | ทดสอบกับฐานจำลอง 2026-12-22 |
 
 > `PATCH /api/settings` เคยอยู่ในรายการนี้ ตอนนี้มีหน้าจอแล้ว (ตั้งค่าระบบ → รหัสเอกสาร OT)
 > — หน้าจอนั้นแก้ได้เฉพาะ `formCode` ส่วน `companyName`/`companyNameEn` ยังต้องยิง API เอง

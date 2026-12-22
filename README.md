@@ -2179,7 +2179,7 @@ lib/scanMatchQuery.js     the punches those rows need, in two queries whatever
                           the month's length — joined on `codeKey`, never on
                           `employee`, which is null for anybody the roster did
                           not hold on import day
-test/                     168 files, run by `npm test`. Six named below as a
+test/                     169 files, run by `npm test`. Six named below as a
                           sample; docs/features.md maps every feature to the
                           files that cover it
 test/proxyFiling.test.js    who may file for whom, and where it starts
@@ -2192,10 +2192,11 @@ test/emptyMonth.test.js     a month with no OT still produces every document
 ```
 
 The domain layer under `src/` is deliberately framework-free: models, services
-and the engine know nothing about Next.js, so the whole suite — **2939 tests
-across 168 files**, measured 2026-12-22 — runs with plain `node --test`, no
+and the engine know nothing about Next.js, so the whole suite — **2949 tests
+across 169 files**, measured 2026-12-22 — runs with plain `node --test`, no
 server and no database. Only `app/` and `lib/` touch the framework.
-It read "2931 tests across 167 files" until OT ให้ Primus CFO (`cfoOtDays`, 2026-12-22).
+It read "2939 tests across 168 files" until ข้อมูลทุก collection ให้ Primus CFO
+(`integrationData`, 2026-12-22). It read "2931 tests across 167 files" until OT ให้ Primus CFO (`cfoOtDays`, 2026-12-22).
 It read "2929 tests across 166 files" until วันหยุดให้ Primus Chat (`chatHolidays`, 2026-12-18).
 It read "2913 tests across 165 files" until รายชื่อให้ Primus CFO (`cfoRoster`, 2026-12-11).
 It read "2908 tests across 164 files" until ป้ายจำนวนบนแถวพิมพ์ (`acctPrintCount`, 2026-10-27).
@@ -14712,7 +14713,7 @@ build แล้ว
   the danger-light the refusal in `.foot-split` already wears, measured as
   `rgb(51,23,23)` on `rgb(90,38,38)` with `rgb(252,165,165)` letters — and
   still `disabled` for HR without losing its colours.
-- `npm test` — **2939 tests**, about 9 s, measured 2026-12-22 across 168
+- `npm test` — **2949 tests**, about 9 s, measured 2026-12-22 across 169
   files, all green (it read "2929 tests … across 166 files" until `chatHolidays` on 2026-12-18 and `cfoOtDays` on 2026-12-22; "2913 tests … across 165 files" until `cfoRoster` on 2026-12-11; "2908 tests … across 164 files" until `acctPrintCount` on 2026-10-27; "2904 tests … across 163 files" until `formOwnSheet` on 2026-10-27; "2896 tests" until ไม่มี OT on 2026-10-15; "2871 tests" until หมวด จ of the UX audit on 2026-10-12;
   "2868 tests" until the QA of 2026-10-10;
   "2866 tests" until ผู้ใต้บังคับบัญชาที่อนุมัติ;
@@ -16001,10 +16002,12 @@ build แล้ว
   `test/seedEntryPoint.test.js` holds the list, checks it behaviourally, and
   fails if `package.json` learns to start a `src/` file that is not on it.
 - `npm run build` — ผ่าน 2026-12-22 ด้วย Next 16.3 และ webpack ใน worktree, and the
-  route table it prints is **58 `/api/*` routes** plus `/`, `/_not-found` and
-  `/icon.png`. Compared against the 58 `app/api/**/route.js` files on disk, in
+  route table it prints is **60 `/api/*` routes** plus `/`, `/_not-found` and
+  `/icon.png`. Compared against the 60 `app/api/**/route.js` files on disk, in
   both directions: nothing on disk went unbuilt and nothing was built that has
-  no file. เพิ่ม `/api/integrations/ot-days` (OT ให้ Primus CFO) วันที่ 2026-12-22 จากเดิม 57 route และ
+  no file. เพิ่ม `/api/integrations/data` กับ `/api/integrations/data/[collection]`
+  (ข้อมูลทุก collection ให้ Primus CFO) วันที่ 2026-12-22 จากเดิม 58 route,
+  `/api/integrations/ot-days` (OT ให้ Primus CFO) วันเดียวกัน จากเดิม 57 route และ
   `/api/integrations/holidays` ให้ Primus Chat วันที่ 2026-12-18 จากเดิม 56 route. It read "**55** … 55 files" until 2026-12-11, when
   `/api/integrations/roster` (รายชื่อให้ Primus CFO) was added. It read "**54** … 54 files" until 2026-10-09, when
   `/api/employees/me/team` (ผู้ใต้บังคับบัญชาที่อนุมัติ) was added. It read "**55** `/api/*` routes … 55 files" until 2026-09-18, when
