@@ -2192,7 +2192,7 @@ test/emptyMonth.test.js     a month with no OT still produces every document
 ```
 
 The domain layer under `src/` is deliberately framework-free: models, services
-and the engine know nothing about Next.js, so the whole suite — **2949 tests
+and the engine know nothing about Next.js, so the whole suite — **2950 tests
 across 169 files**, measured 2026-12-22 — runs with plain `node --test`, no
 server and no database. Only `app/` and `lib/` touch the framework.
 It read "2939 tests across 168 files" until ข้อมูลทุก collection ให้ Primus CFO
@@ -14713,7 +14713,7 @@ build แล้ว
   the danger-light the refusal in `.foot-split` already wears, measured as
   `rgb(51,23,23)` on `rgb(90,38,38)` with `rgb(252,165,165)` letters — and
   still `disabled` for HR without losing its colours.
-- `npm test` — **2949 tests**, about 9 s, measured 2026-12-22 across 169
+- `npm test` — **2950 tests**, about 9 s, measured 2026-12-22 across 169
   files, all green (it read "2929 tests … across 166 files" until `chatHolidays` on 2026-12-18 and `cfoOtDays` on 2026-12-22; "2913 tests … across 165 files" until `cfoRoster` on 2026-12-11; "2908 tests … across 164 files" until `acctPrintCount` on 2026-10-27; "2904 tests … across 163 files" until `formOwnSheet` on 2026-10-27; "2896 tests" until ไม่มี OT on 2026-10-15; "2871 tests" until หมวด จ of the UX audit on 2026-10-12;
   "2868 tests" until the QA of 2026-10-10;
   "2866 tests" until ผู้ใต้บังคับบัญชาที่อนุมัติ;

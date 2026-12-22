@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 
 import {
-  COLLECTIONS, DEFAULT_LIMIT, MAX_LIMIT, ON_REQUEST_LIMIT, RESERVED, fieldsOf, modelOf, parseDataQuery,
+  COLLECTIONS, DEFAULT_LIMIT, MAX_LIMIT, ON_REQUEST_LIMIT, RESERVED, fieldsOf, modelOf, parseDataQuery, readableRows,
 } from '../lib/integrationData.js';
 
 /**
@@ -25,13 +25,21 @@ test('ทุก model ใน src/models อ่านได้จาก API น�
   assert.deepEqual(Object.values(COLLECTIONS).map((Model) => Model.modelName).sort(), files.sort());
 });
 
-test('passwordHash: ไม่อยู่ในรายการฟิลด์ ไม่ออกโดยปริยาย ขอไม่ได้ กรองไม่ได้', () => {
-  assert.ok(COLLECTIONS.employees.schema.path('passwordHash'), 'ชื่อฟิลด์เปลี่ยน เทสต์นี้ต้องเปลี่ยนตาม');
-  assert.ok(!JSON.stringify(Object.keys(COLLECTIONS).map(fieldsOf)).includes('passwordHash'));
-  assert.ok(!('passwordHash' in parse('employees', '').projection));
-  for (const qs of ['fields=passwordHash', 'fields=code,passwordHash', 'passwordHash=x', 'passwordHash.gte=$2']) {
-    assert.equal(parse('employees', qs).status, 400, qs);
+test('เรื่องรหัสผ่าน: ไม่อยู่ในรายการฟิลด์ ไม่ออกโดยปริยาย ขอไม่ได้ กรองไม่ได้', () => {
+  assert.ok(!/password/i.test(JSON.stringify(Object.keys(COLLECTIONS).map(fieldsOf))));
+  for (const [name, field] of [['employees', 'passwordHash'], ['employees', 'mustChangePassword'], ['employee-audits', 'passwordReset']]) {
+    assert.ok(COLLECTIONS[name].schema.path(field), `${field} เปลี่ยนชื่อ เทสต์นี้ต้องเปลี่ยนตาม`);
+    assert.ok(!(field in parse(name, '').projection), field);
+    for (const qs of [`fields=${field}`, `fields=_id,${field}`, `${field}=true`, `${field}.gte=$2`]) {
+      assert.equal(parse(name, qs).status, 400, qs);
+    }
   }
+});
+
+test('แถวตั้งรหัสผ่านใหม่ในประวัติทะเบียนไม่ออก แม้ขอตรง ๆ', () => {
+  const hidden = { action: { $ne: 'password_reset' } };
+  assert.deepEqual(readableRows('employee-audits'), hidden);
+  assert.deepEqual(parse('employee-audits', 'action=password_reset').filter.$and[0], hidden);
 });
 
 test('ทุกฟิลด์ที่ตั้ง select: false ถูกซ่อน ไม่ใช่เฉพาะชื่อที่รู้จักวันนี้', () => {
@@ -56,12 +64,13 @@ test('ไฟล์สแกนทั้งไฟล์ส่งเมื่อ�
 test('กรองตรงตัว หลายค่า และช่วง', () => {
   const asked = parse('entries', 'period=2026-11&status=approved&status=pending_hr&workDate.gte=2026-11-01&workDate.lte=2026-11-15');
   assert.deepEqual(asked.filter, { $and: [
+    {},
     { period: { $in: ['2026-11'] } },
     { status: { $in: ['approved', 'pending_hr'] } },
     { workDate: { $gte: '2026-11-01' } },
     { workDate: { $lte: '2026-11-15' } },
   ] });
-  assert.deepEqual(parse('entries', '').filter, {});
+  assert.deepEqual(parse('entries', '').filter, { $and: [{}] });
 });
 
 test('ชื่อที่ไม่รู้จักและตัวดำเนินการของ Mongo ตอบ 400 ไม่ข้ามเงียบ ๆ', () => {
@@ -78,7 +87,7 @@ test('ฟิลด์ลูกกับฟิลด์แม่ที่ขอ�
 test('เดินหน้า: after ต่อจากแถวสุดท้าย · limit อยู่ในช่วง', () => {
   const id = 'a'.repeat(24);
   assert.deepEqual(parse('holidays', `after=${id}&year=2026`).filter, { $and: [
-    { _id: { $gt: id } }, { year: { $in: ['2026'] } },
+    {}, { _id: { $gt: id } }, { year: { $in: ['2026'] } },
   ] });
   assert.equal(parse('holidays', '').limit, DEFAULT_LIMIT);
   assert.equal(parse('holidays', `limit=${MAX_LIMIT}`).limit, MAX_LIMIT);
@@ -98,7 +107,7 @@ test('ทั้งสอง route ใช้ด่านของ CFO ก่อ�
   for (const path of ['app/api/integrations/data/route.js', 'app/api/integrations/data/[collection]/route.js']) {
     const code = source(path);
     const guard = code.indexOf('rosterAccess(req.headers, process.env.CFO_ROSTER_KEY)');
-    assert.ok(guard > 0 && guard < code.search(/estimatedDocumentCount\(|Model\.find\(/), path);
+    assert.ok(guard > 0 && guard < code.search(/countDocuments\(|Model\.find\(/), path);
     assert.match(code, /if \(!access\.ok\) return fail\(access\.error, access\.status\);/);
     assert.match(code, /'Cache-Control', 'no-store/);
     assert.deepEqual(code.match(/export const \w+/g), ['export const GET']);

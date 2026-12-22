@@ -1,6 +1,8 @@
 import { route, json, fail } from '@/lib/http.js';
 import { rosterAccess } from '@/lib/roster.js';
-import { COLLECTIONS, DEFAULT_LIMIT, MAX_LIMIT, fieldsOf } from '@/lib/integrationData.js';
+import {
+  COLLECTIONS, DEFAULT_LIMIT, MAX_LIMIT, fieldsOf, readableRows,
+} from '@/lib/integrationData.js';
 
 /**
  * GET /api/integrations/data — มี collection อะไรให้อ่านบ้าง กี่แถว ฟิลด์อะไร
@@ -15,7 +17,7 @@ export const GET = route(async (req) => {
   const collections = await Promise.all(Object.entries(COLLECTIONS).map(async ([name, Model]) => ({
     name,
     model: Model.modelName,
-    count: await Model.estimatedDocumentCount(),
+    count: await Model.countDocuments(readableRows(name)),
     fields: fieldsOf(name),
   })));
 
