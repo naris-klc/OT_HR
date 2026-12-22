@@ -4,8 +4,11 @@
 README และไม่ใช่จากความจำ วิธีที่ใช้ทั้งหมดอยู่ท้ายเอกสาร
 (§ที่มาของแต่ละคอลัมน์) เพื่อให้รันซ้ำแล้วได้ตัวเลขเดิม
 
-ขนาดของระบบ ณ วันนี้: **56 ไฟล์ `app/api/**/route.js` · 65 endpoint (method × path)
-· 34 ไฟล์ `components/*.jsx` · 56 ไฟล์ `lib/*.js` · 166 ไฟล์เทสต์**
+ขนาดของระบบ ณ วันนี้: **57 ไฟล์ `app/api/**/route.js` · 66 endpoint (method × path)
+· 34 ไฟล์ `components/*.jsx` · 57 ไฟล์ `lib/*.js` · 167 ไฟล์เทสต์**
+
+> **เคยอ่านว่า "56 ไฟล์ `app/api/**/route.js` · 65 endpoint · 56 ไฟล์ `lib/*.js` · 166 ไฟล์เทสต์" จนถึง 2026-12-22** ที่
+> `GET /api/integrations/ot-days` (OT ของเดือนให้ Primus CFO ดึง · `lib/otDays.js` · `test/cfoOtDays.test.js`)
 
 > **เคยอ่านว่า "55 ไฟล์ `app/api/**/route.js` · 64 endpoint · 55 ไฟล์ `lib/*.js` · 165 ไฟล์เทสต์" จนถึง 2026-12-11** ที่
 > `GET /api/integrations/roster` (รายชื่อพนักงานให้ Primus CFO ดึง · `lib/roster.js` · `test/cfoRoster.test.js`)
@@ -1211,13 +1214,14 @@ README และไม่ใช่จากความจำ วิธีที
 
 ## ข. มี route แต่ไม่มีหน้าจอ — ต้องยิง API เอง
 
-จาก 68 endpoint มีเพียง **3 ตัว** ที่ไม่มีปุ่มไหนในแอปเรียกถึง
+จาก 69 endpoint มีเพียง **4 ตัว** ที่ไม่มีปุ่มไหนในแอปเรียกถึง
 
 | endpoint | ทำอะไร | ไฟล์หลัก | เทสต์ | Mongo จริง |
 |---|---|---|---|---|
 | `POST /api/settings/recompute` | คำนวณใบทั้งงวดใหม่ · ใส่ `includeApproved: true` แล้วจะขยับตัวเลขที่เซ็นรับไปแล้ว (ผู้ดูแลระบบ และต้องมี `note`) | `app/api/settings/recompute/route.js` · `src/services/otService.js` | `policyReplay` `policyVersion` `permissionRouteGuards` | ⚠️ เดิน 2026-08-25 — replay ทั้งมีและไม่มี `includeApproved` · เดินครั้งนั้นยังบันทึกว่า "**เดือนที่ปิดงวดถูกข้ามเสมอ** (`updated: 0`, ใบไม่ขยับ)" ซึ่งเลิกจริงตั้งแต่ 2026-08-31 ที่ ปิดงวด ถูกถอน — ตอนนี้ replay ถึงทุกเดือน และ `authorizeReplay` เป็นด่านเดียวที่เหลือ · ก่อนหน้านั้น `otPolicyReplayRuns` มี 30 รายการ แต่ไม่มีสักรายการที่ filter เป็น `{period}` (18 รายการมาจากการแก้ทะเบียน · 11 จากการบันทึกนโยบาย · 1 จากนำเข้าวันหยุด) |
-| `GET /api/health` | ให้ตัวเฝ้าระวังภายนอกเรียก · ไม่ผ่าน `requireAuth` (อีกตัวคือ roster ข้างล่าง ซึ่งใช้ key แทน) | `app/api/health/route.js` | — | ❓ ไม่พบใน `otAccessLogs` เลยตั้งแต่ 24 ส.ค. |
+| `GET /api/health` | ให้ตัวเฝ้าระวังภายนอกเรียก · ไม่ผ่าน `requireAuth` (อีกสองตัวคือ roster และ ot-days ข้างล่าง ซึ่งใช้ key แทน) | `app/api/health/route.js` | — | ❓ ไม่พบใน `otAccessLogs` เลยตั้งแต่ 24 ส.ค. |
 | `GET /api/integrations/roster` | รายชื่อพนักงานให้ Primus CFO ดึงวันละครั้ง: รหัส ชื่อ แผนก บริษัท ใช้งานอยู่ไหม (ไม่ส่งวันเกิด อีเมล บทบาท รหัสผ่าน · ไม่ส่งบัญชีระบบ) · ต้องตั้ง `CFO_ROSTER_KEY` และส่ง `Authorization: Bearer <key>` · ไม่ตั้ง key หรือมาทาง Cloudflare ตอบ 404 · key ผิด 401 | `app/api/integrations/roster/route.js` · `lib/roster.js` | `cfoRoster` | ❓ เพิ่ม 2026-12-11 ยังไม่เคยเดินกับ Mongo จริง |
+| `GET /api/integrations/ot-days?period=YYYY-MM` | OT ของเดือนให้ Primus CFO นับวันมาทำงาน: ต่อคนส่งรหัส ชั่วโมง OT วันปกติรวม และวันหยุดที่มาทำงานรายวัน (ไม่ส่งชื่อ · ไม่ส่งบัญชีระบบ) · เฉพาะใบที่อนุมัติแล้ว ใบล่าสุดของแต่ละ session และวันในเดือนนั้น · ด่านเดียวกับ roster (`CFO_ROSTER_KEY`) · period ผิด 400 | `app/api/integrations/ot-days/route.js` · `lib/otDays.js` | `cfoOtDays` | ❓ เพิ่ม 2026-12-22 ยังไม่เคยเดินกับ Mongo จริง |
 
 > `PATCH /api/settings` เคยอยู่ในรายการนี้ ตอนนี้มีหน้าจอแล้ว (ตั้งค่าระบบ → รหัสเอกสาร OT)
 > — หน้าจอนั้นแก้ได้เฉพาะ `formCode` ส่วน `companyName`/`companyNameEn` ยังต้องยิง API เอง

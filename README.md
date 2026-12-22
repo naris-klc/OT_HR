@@ -2179,7 +2179,7 @@ lib/scanMatchQuery.js     the punches those rows need, in two queries whatever
                           the month's length — joined on `codeKey`, never on
                           `employee`, which is null for anybody the roster did
                           not hold on import day
-test/                     166 files, run by `npm test`. Six named below as a
+test/                     167 files, run by `npm test`. Six named below as a
                           sample; docs/features.md maps every feature to the
                           files that cover it
 test/proxyFiling.test.js    who may file for whom, and where it starts
@@ -2192,9 +2192,10 @@ test/emptyMonth.test.js     a month with no OT still produces every document
 ```
 
 The domain layer under `src/` is deliberately framework-free: models, services
-and the engine know nothing about Next.js, so the whole suite — **2929 tests
-across 166 files**, measured 2026-12-11 — runs with plain `node --test`, no
+and the engine know nothing about Next.js, so the whole suite — **2937 tests
+across 167 files**, measured 2026-12-22 — runs with plain `node --test`, no
 server and no database. Only `app/` and `lib/` touch the framework.
+It read "2929 tests across 166 files" until OT ให้ Primus CFO (`cfoOtDays`, 2026-12-22).
 It read "2913 tests across 165 files" until รายชื่อให้ Primus CFO (`cfoRoster`, 2026-12-11).
 It read "2908 tests across 164 files" until ป้ายจำนวนบนแถวพิมพ์ (`acctPrintCount`, 2026-10-27).
 It read "2904 tests across 163 files" until พิมพ์ใบของตัวเองได้เสมอ (`formOwnSheet`, 2026-10-27).
@@ -14710,8 +14711,8 @@ build แล้ว
   the danger-light the refusal in `.foot-split` already wears, measured as
   `rgb(51,23,23)` on `rgb(90,38,38)` with `rgb(252,165,165)` letters — and
   still `disabled` for HR without losing its colours.
-- `npm test` — **2929 tests**, about 9 s, measured 2026-12-11 across 166
-  files, all green (it read "2913 tests … across 165 files" until `cfoRoster` on 2026-12-11; "2908 tests … across 164 files" until `acctPrintCount` on 2026-10-27; "2904 tests … across 163 files" until `formOwnSheet` on 2026-10-27; "2896 tests" until ไม่มี OT on 2026-10-15; "2871 tests" until หมวด จ of the UX audit on 2026-10-12;
+- `npm test` — **2937 tests**, about 9 s, measured 2026-12-22 across 167
+  files, all green (it read "2929 tests … across 166 files" until `cfoOtDays` on 2026-12-22; "2913 tests … across 165 files" until `cfoRoster` on 2026-12-11; "2908 tests … across 164 files" until `acctPrintCount` on 2026-10-27; "2904 tests … across 163 files" until `formOwnSheet` on 2026-10-27; "2896 tests" until ไม่มี OT on 2026-10-15; "2871 tests" until หมวด จ of the UX audit on 2026-10-12;
   "2868 tests" until the QA of 2026-10-10;
   "2866 tests" until ผู้ใต้บังคับบัญชาที่อนุมัติ;
   "2850 tests … across 160 files" until ผู้อนุมัติ
@@ -15999,10 +16000,11 @@ build แล้ว
   `test/seedEntryPoint.test.js` holds the list, checks it behaviourally, and
   fails if `package.json` learns to start a `src/` file that is not on it.
 - `npm run build` — **passes 2026-09-04**, Next 16.3 under Turbopack, and the
-  route table it prints is **56 `/api/*` routes** plus `/`, `/_not-found` and
-  `/icon.png`. Compared against the 56 `app/api/**/route.js` files on disk, in
+  route table it prints is **57 `/api/*` routes** plus `/`, `/_not-found` and
+  `/icon.png`. Compared against the 57 `app/api/**/route.js` files on disk, in
   both directions: nothing on disk went unbuilt and nothing was built that has
-  no file. It read "**55** … 55 files" until 2026-12-11, when
+  no file. It read "**56** … 56 files" until 2026-12-22, when
+  `/api/integrations/ot-days` (OT ให้ Primus CFO) was added. It read "**55** … 55 files" until 2026-12-11, when
   `/api/integrations/roster` (รายชื่อให้ Primus CFO) was added. It read "**54** … 54 files" until 2026-10-09, when
   `/api/employees/me/team` (ผู้ใต้บังคับบัญชาที่อนุมัติ) was added. It read "**55** `/api/*` routes … 55 files" until 2026-09-18, when
   `/api/entries/[id]/withdraw/decide` was deleted — ถอนใบ is one press by the
